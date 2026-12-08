@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type CSSProperties } from "react";
 import { Activity, ArrowLeft, BookOpen, Check, ChevronDown, ChevronRight, Code2, Settings, Sparkles, UserRound, X } from "lucide-react";
+import { isOnlineChatToolboxPaused, setOnlineChatToolboxPaused } from "@/lib/online-chat-toolbox";
 import { QuickApiPanel } from "./quick-api-panel";
 import { ApiCallMonitor } from "./api-call-monitor";
 import styles from "./quick-action-paw.module.css";
@@ -63,6 +64,10 @@ export function QuickActionFloat() {
     useEffect(() => {
         if (!open || !enabled) setEditingApi(null);
     }, [open, enabled]);
+    const [toolboxPaused, setToolboxPaused] = useState(false);
+    useEffect(() => {
+        if (open) setToolboxPaused(isOnlineChatToolboxPaused());
+    }, [open]);
     const [scope, setScope] = useState<QuickScope>("global");
     const [selectedCharId, setSelectedCharId] = useState("");
     const [config, setConfig] = useState<BindingConfig>(EMPTY_BINDING_CONFIG);
@@ -452,6 +457,11 @@ export function QuickActionFloat() {
                         {page === "menu" ? <>
                             <div className={styles.menuGroup}>
                                 <button type="button" className={styles.menuRow} onClick={() => setPage("api")}><span className={styles.menuIcon} data-tone="blue"><Code2 size={18} /></span><span><b>API 设置</b><small>配置与模型</small></span><ChevronRight size={16} /></button>
+                                <button type="button" className={styles.menuRow} role="switch" aria-label="线上聊天工具箱" aria-checked={!toolboxPaused} onClick={() => {
+                                    const next = !isOnlineChatToolboxPaused();
+                                    setOnlineChatToolboxPaused(next);
+                                    setToolboxPaused(next);
+                                }}><span className={styles.menuIcon} data-tone="blue"><Settings size={18} /></span><span><b>线上聊天工具箱</b><small>{toolboxPaused ? "已暂停 · 点此恢复" : "按原配置启用 · 点此暂停"}</small></span></button>
                                 <button type="button" className={styles.menuRow} onClick={() => { handleClose(); openMascotPanel(); }}><span className={styles.menuIcon} data-tone="purple"><Sparkles size={18} /></span><span><b>小卷悬浮窗</b><small>打开助手</small></span><ChevronRight size={16} /></button>
                                 <button type="button" className={styles.menuRow} onClick={() => setPage("worldbook")}><span className={styles.menuIcon} data-tone="orange"><BookOpen size={18} /></span><span><b>世界书设置</b><small>选择绑定</small></span><ChevronRight size={16} /></button>
                             </div>
